@@ -67,9 +67,15 @@ def test_public_repo_contains_zero_private_paths_internal_names_or_paid_catalog_
         for rx in forbidden:
             assert not rx.search(text), f"Private/internal token matched {rx.pattern!r} in {rel}"
 
-    assert scanned >= 10
+    assert scanned >= 11
     assert (REPO / "LICENSE").is_file() and "MIT License" in (REPO / "LICENSE").read_text(encoding="utf-8")
-    assert (REPO / "README.md").is_file()
+    readme_text = (REPO / "README.md").read_text(encoding="utf-8")
+    assert "readme-video-record.md" in readme_text
+    rec_guide = REPO / "readme-video-record.md"
+    assert rec_guide.is_file()
+    rec_text = rec_guide.read_text(encoding="utf-8")
+    for required_section in ("macOS", "Windows", "iPhone", "Android", "extract_frames.py", "verify_submission.py"):
+        assert required_section in rec_text, f"readme-video-record.md missing {required_section}"
     assert (REPO / ".github" / "workflows" / "ci.yml").is_file()
     assert not (REPO / "designs").exists()
     assert not (REPO / "registry.json").exists()

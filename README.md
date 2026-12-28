@@ -6,6 +6,8 @@ Works with any AI coding CLI (Claude Code, Codex, Cursor, Antigravity, Copilot C
 
 ## Quick Start
 
+> **New to recording UI clips?** Read the full step-by-step recording and AI-CLI intake guide first: **[readme-video-record.md](readme-video-record.md)** (macOS, Windows, iPhone, Android, framing tips, copy-paste prompts, and troubleshooting).
+
 ### 1. Prerequisites
 - Python 3.9+
 - `ffmpeg` and `ffprobe` on `PATH`
@@ -54,6 +56,7 @@ python3 skills/motion-video-to-component/scripts/submit_to_vault.py \
 ```
 
 ## Repository Structure
+- `readme-video-record.md` — Step-by-step guide to recording clean UI motion clips on Mac, Windows, iPhone, and Android and feeding them into your AI coding CLI
 - `skills/motion-video-to-component/` — Portable AI skill (`SKILL.md`), checklists, frame extractor, quality/duplicate verifier, and opt-in contributor submission packager
 - `workflows/video-to-motion-component.md` — Repeatable step-by-step pipeline playbook
 - `examples/pulse-cta-button/` — Minimal synthetic starter example demonstrating the 8-token contract
