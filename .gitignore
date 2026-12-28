@@ -1,0 +1,9 @@
+*.mp4
+*.mov
+*.webm
+.DS_Store
+__pycache__/
+.pytest_cache/
+.registry.lock
+node_modules/
+dist/

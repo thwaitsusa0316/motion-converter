@@ -1,0 +1,24 @@
+name: Verify Skill, Privacy & Duplicate Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and pytest
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install pytest
+      - name: Run converter skill, privacy, and duplicate-skip tests
+        run: pytest -q tests/test_converter_skill.py
+      - name: Verify starter example passes submission gatekeeper
+        run: python3 skills/motion-video-to-component/scripts/verify_submission.py --dir examples/pulse-cta-button

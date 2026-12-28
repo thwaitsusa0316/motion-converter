@@ -1,0 +1,86 @@
+.mv-pulse-stage {
+  --mv-surface: #0b0e14;
+  --mv-glass-tint: #141926;
+  --mv-border: #ffffff28;
+  --mv-text-primary: #f8fafc;
+  --mv-text-muted: #94a3b8;
+  --mv-accent: #ff7400;
+  --mv-success: #22c55e;
+  --mv-error: #ef4444;
+
+  width: 100%;
+  min-height: 180px;
+  padding: 28px 20px;
+  border-radius: 16px;
+  background: var(--mv-surface);
+  color: var(--mv-text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
+.mv-pulse-btn {
+  position: relative;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid var(--mv-accent);
+  background: var(--mv-glass-tint);
+  color: var(--mv-text-primary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease;
+}
+
+.mv-pulse-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, color-mix(in srgb, var(--mv-accent) 32%, transparent) 50%, transparent 75%);
+  transform: translateX(-130%);
+  animation: mv-pulse-sweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.mv-pulse-btn:hover {
+  transform: translateY(-2px);
+}
+
+.mv-pulse-btn.is-done {
+  border-color: var(--mv-success);
+  color: var(--mv-success);
+}
+
+.mv-pulse-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mv-text-muted);
+}
+
+.mv-pulse-err {
+  color: var(--mv-error);
+}
+
+@keyframes mv-pulse-sweep {
+  0%, 55% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-pulse-stage,
+  .mv-pulse-stage *,
+  .mv-pulse-stage *::before,
+  .mv-pulse-stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
