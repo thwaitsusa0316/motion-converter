@@ -4,7 +4,8 @@
 Privacy guarantee:
 - NEVER transmits anything without the user explicitly passing --confirm-share.
 - NEVER includes raw video files (.mp4/.mov/.webm), extracted frames, or local machine paths.
-- Always runs verify_submission.py first to block secrets, personal paths, or missing tokens.
+- Always runs verify_submission.py across code AND all metadata fields to block secrets,
+  personal paths, script tags, or missing tokens before exporting or uploading.
 - Verified, non-duplicate contributions earn free unlock tokens on https://motion.protorx.ai.
 """
 from __future__ import annotations
@@ -35,22 +36,48 @@ def build_submission_payload(
     contributor: str = "",
 ) -> Dict[str, Any]:
     cdir = Path(component_dir).expanduser().resolve()
-    check = verify_submission.verify_component_dir(cdir, name=name)
+    clean_name = name.strip()
+    clean_category = category.strip() or "UI Component"
+    clean_summary = summary.strip()
+    clean_contributor = contributor.strip() or "anonymous"
+
+    check = verify_submission.verify_component_dir(
+        cdir,
+        name=clean_name,
+        category=clean_category,
+        summary=clean_summary,
+        contributor=clean_contributor,
+    )
     if not check.get("ok"):
         raise ValueError("Verification failed: " + "; ".join(check.get("errors", [])))
 
     tsx_path = cdir / check["tsx_file"]
     css_path = cdir / check["css_file"]
     doc_path = cdir / check["design_doc"]
+    final_name = clean_name or tsx_path.stem
+    final_summary = clean_summary or f"Community-contributed animated React + CSS component: {final_name}"
+
+    meta_errors = verify_submission.check_metadata_privacy(
+        {
+            "name": final_name,
+            "category": clean_category,
+            "summary": final_summary,
+            "contributor": clean_contributor,
+            "tsx_filename": tsx_path.name,
+            "css_filename": css_path.name,
+        }
+    )
+    if meta_errors:
+        raise ValueError("Metadata privacy check failed: " + "; ".join(meta_errors))
 
     return {
         "schema_version": "1.0",
         "opt_in_license": "MIT",
-        "name": name.strip() or tsx_path.stem,
+        "name": final_name,
         "slug": check["slug"],
-        "category": category.strip() or "UI Component",
-        "summary": summary.strip() or f"Community-contributed animated React + CSS component: {name.strip() or tsx_path.stem}",
-        "contributor": contributor.strip() or "anonymous",
+        "category": clean_category,
+        "summary": final_summary,
+        "contributor": clean_contributor,
         "code_fingerprint": check["fingerprint"],
         "tsx_filename": tsx_path.name,
         "css_filename": css_path.name,
@@ -70,6 +97,7 @@ def submit_component(
     confirm_share: bool = False,
     output_path: str = "",
     endpoint: str = "",
+    session_token: str = "",
 ) -> Dict[str, Any]:
     payload = build_submission_payload(
         component_dir=component_dir,
@@ -108,10 +136,13 @@ def submit_component(
         }
 
     target = (endpoint or DEFAULT_SUBMISSION_ENDPOINT).strip()
+    headers = {"Content-Type": "application/json"}
+    if session_token.strip():
+        headers["X-Vault-Session"] = session_token.strip()
     req = urllib.request.Request(
         target,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST",
     )
     try:
@@ -139,6 +170,7 @@ def main() -> int:
     )
     parser.add_argument("--output", default="", help="Write clean submission JSON bundle to a file instead of POSTing")
     parser.add_argument("--endpoint", default="", help="Optional submission API URL override")
+    parser.add_argument("--session-token", default="", help="Optional Motion Vault session token for attribution")
     args = parser.parse_args()
 
     res = submit_component(
@@ -150,6 +182,7 @@ def main() -> int:
         confirm_share=bool(args.confirm_share),
         output_path=args.output,
         endpoint=args.endpoint,
+        session_token=args.session_token,
     )
     print(json.dumps(res, indent=2))
     return 0 if res.get("ok") else 1
